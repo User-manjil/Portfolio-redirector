@@ -217,6 +217,41 @@
       *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
     }
 
+    /* Vimeo video player modal */
+    .video-modal {
+      position: fixed; inset: 0; z-index: 50;
+      display: none; align-items: center; justify-content: center;
+      padding: 24px; background: rgba(0,0,0,.88);
+      backdrop-filter: blur(10px);
+    }
+    .video-modal.open { display: flex; }
+    .video-modal-dialog {
+      position: relative; width: min(100%, 1100px);
+      background: #080808; border-radius: 18px; overflow: visible;
+      box-shadow: 0 24px 90px rgba(0,0,0,.45);
+    }
+    .video-modal-close {
+      position: absolute; top: -48px; right: 0;
+      width: 40px; height: 40px; border: 0; border-radius: 50%;
+      background: #fff; color: #111; font-size: 25px;
+      line-height: 1; cursor: pointer;
+    }
+    .video-frame-wrap {
+      position: relative; width: 100%; aspect-ratio: 16 / 9;
+      overflow: hidden; border-radius: 18px;
+    }
+    .video-frame-wrap iframe {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      border: 0;
+    }
+    body.video-modal-open { overflow: hidden; }
+    @media (max-width: 600px) {
+      .video-modal { padding: 14px; }
+      .video-modal-dialog { border-radius: 12px; }
+      .video-frame-wrap { border-radius: 12px; }
+      .video-modal-close { top: -48px; }
+    }
+
     /* Contact section — part of this single-page HTML document */
     .contact-section {
       max-width: 1500px;
@@ -317,7 +352,7 @@
     <button class="menu-close" id="menuClose" aria-label="Close menu">×</button>
     <a href="#work" class="menu-link">Selected work ↘</a>
     <a href="https://www.behance.net/gallery/259303703/Portfolio" target="_blank" rel="noreferrer">Graphic design ↗</a>
-    <a href="https://vimeo.com/user242590466" target="_blank" rel="noreferrer">Video editing ↗</a>
+    <a href="#video-player" id="videoMenuLink" class="menu-link">Video editing ↗</a>
     <a href="#contact">Contact ↗</a>
   </nav>
 
@@ -332,7 +367,7 @@
     </section>
 
     <section class="portfolio" id="work" aria-label="Selected portfolio categories">
-      <a class="project" href="https://vimeo.com/user242590466" target="_blank" rel="noopener noreferrer" aria-label="View video editing portfolio">
+      <a class="project" href="#video-player" id="videoProject" aria-label="Play video editing showreel" aria-haspopup="dialog">
         <img src="https://images.unsplash.com/photo-1492619375914-88005aa9e8fb?auto=format&fit=crop&w=900&q=85" alt="Cinematic film camera and video production setup" loading="eager">
         <span class="project-number">01 / MOTION</span>
         <span class="project-copy"><span class="project-title">Video<br>Editing</span><span class="project-sub">Motion · Film · Storytelling</span></span>
@@ -360,6 +395,15 @@
         <span class="project-arrow">↗</span>
       </a>
     </section>
+
+    <div class="video-modal" id="videoModal" aria-hidden="true">
+      <div class="video-modal-dialog" role="dialog" aria-modal="true"
+           aria-label="Video editing showreel">
+        <button class="video-modal-close" id="videoModalClose"
+                type="button" aria-label="Close video">×</button>
+        <div class="video-frame-wrap" id="videoFrameWrap"></div>
+      </div>
+    </div>
 
     <section class="contact-section" id="contact" aria-labelledby="contact-title">
       <p class="contact-eyebrow">Have a project in mind? · Let's talk</p>
@@ -425,6 +469,39 @@
   </footer>
 
   <script>
+    const videoModal = document.getElementById("videoModal");
+    const videoFrameWrap = document.getElementById("videoFrameWrap");
+    const videoModalClose = document.getElementById("videoModalClose");
+    const vimeoEmbedUrl = "https://player.vimeo.com/video/1150661312?h=a0eae5409f&autoplay=1&title=0&byline=0&portrait=0";
+
+    function openVideoPlayer(event) {
+      if (event) event.preventDefault();
+      videoFrameWrap.innerHTML = `<iframe
+        src="${vimeoEmbedUrl}"
+        title="Video editing showreel"
+        allow="autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media; web-share"
+        referrerpolicy="strict-origin-when-cross-origin"
+        allowfullscreen></iframe>`;
+      videoModal.classList.add("open");
+      videoModal.setAttribute("aria-hidden", "false");
+      document.body.classList.add("video-modal-open");
+      videoModalClose.focus();
+    }
+
+    function closeVideoPlayer() {
+      videoModal.classList.remove("open");
+      videoModal.setAttribute("aria-hidden", "true");
+      document.body.classList.remove("video-modal-open");
+      videoFrameWrap.innerHTML = ""; // Removing the iframe stops playback.
+    }
+
+    document.getElementById("videoProject").addEventListener("click", openVideoPlayer);
+    document.getElementById("videoMenuLink").addEventListener("click", openVideoPlayer);
+    videoModalClose.addEventListener("click", closeVideoPlayer);
+    videoModal.addEventListener("click", event => {
+      if (event.target === videoModal) closeVideoPlayer();
+    });
+
     const overlay = document.getElementById("menuOverlay");
     document.getElementById("menuOpen").addEventListener("click", () => overlay.classList.add("open"));
     document.getElementById("menuClose").addEventListener("click", () => overlay.classList.remove("open"));
@@ -432,7 +509,7 @@
       link.addEventListener("click", () => overlay.classList.remove("open"));
     });
     document.addEventListener("keydown", event => {
-      if (event.key === "Escape") overlay.classList.remove("open");
+      if (event.key === "Escape") { overlay.classList.remove("open"); closeVideoPlayer(); }
     });
   </script>
 </body>
